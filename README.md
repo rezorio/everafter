@@ -48,7 +48,7 @@ INQUIRY_TO=you@example.com
 INQUIRY_FROM="EverAfter <hello@yourdomain.com>"
 ```
 
-Before using it for real clients, add storage and rate limiting. Right now a failed email means a lost inquiry, and nothing stops spam.
+Before using it for real clients, add storage and rate limiting. Nothing is saved, so if an email fails and the visitor doesn't retry, the inquiry is lost. Nothing stops spam either.
 
 ## Where to change things
 
@@ -57,7 +57,8 @@ Before using it for real clients, add storage and rate limiting. Right now a fai
 | Contact details, page links, services | `src/data/site.ts` |
 | Events and their photos | `src/data/events.ts` |
 | Prices and the timeline | `src/data/packages.ts` |
-| Colours and fonts | `src/app/globals.css` |
+| Colours | `src/app/globals.css` |
+| Fonts | `src/app/layout.tsx` |
 | Logo | `src/components/Logo.tsx` (files for elsewhere in `brand/logo/everafter-flourish-*`) |
 
 ## Credits
