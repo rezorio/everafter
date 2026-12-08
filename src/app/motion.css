@@ -1,0 +1,63 @@
+/* web-motion drop-in. Copy into any site (Vue, React or plain). Numbers match the 20 rules in the web-motion skill. */
+:root {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);        /* 1: entrances, popovers, presses */
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);    /* 9: things already on screen moving */
+  --dur-press: 120ms;
+  --dur-menu: 200ms;                               /* 2: dropdowns 150-250ms */
+  --dur-exit: 160ms;                               /* 15: exits ~20% shorter than entries */
+  --dur-move: 320ms;
+  --stagger: 30ms;                                 /* 3: list rows */
+}
+
+/* 4: press */
+.press { transition: transform var(--dur-press) var(--ease-out); }
+.press:active { transform: scale(.97); }
+
+/* 2, 10, 11, 12, 15: popover/dropdown grows from its trigger and shrinks back to it.
+   Set --origin to the side the trigger is on (e.g. "top right"). Toggle .open. */
+.pop {
+  transform-origin: var(--origin, top left);
+  transition: opacity var(--dur-menu) var(--ease-out), transform var(--dur-menu) var(--ease-out);
+}
+.pop:not(.open) { opacity: 0; transform: scale(.95); pointer-events: none; transition-duration: var(--dur-exit); }
+
+/* 3, 6: stagger. Give each child style="--i: n". Capped at 10 so long lists don't drag. */
+.stagger > * { animation: rise var(--dur-menu) var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 10) * var(--stagger)); }
+.settle { --stagger: 70ms; }                       /* 6: hero title -> text -> button */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* 8: confirm success (add .pulse once, remove on animationend) */
+.pulse { animation: pulse 360ms var(--ease-out); }
+@keyframes pulse { 40% { transform: scale(1.06); } }
+
+/* 5: toggle knob stretches 12% while it travels or is held */
+.switch { --w: 44px; width: var(--w); height: 24px; border-radius: 99px; padding: 2px; border: 0; background: #c9c9d1; transition: background var(--dur-move) var(--ease-in-out); }
+.switch .knob { display: block; width: 20px; height: 20px; border-radius: 99px; background: #fff; transform-origin: left; transition: transform var(--dur-move) var(--ease-in-out); }
+.switch:active .knob { transform: scaleX(1.12); }
+.switch[aria-checked="true"] { background: var(--accent, #2f7cf6); }
+.switch[aria-checked="true"] .knob { transform: translateX(calc(var(--w) - 24px)); transform-origin: right; }
+.switch[aria-checked="true"]:active .knob { transform: translateX(calc(var(--w) - 24px - 2.4px)) scaleX(1.12); }
+
+/* 18: icon swap. Stack both icons in .swap; toggle .on on the wrapper. */
+.swap { position: relative; display: inline-grid; }
+.swap > * { grid-area: 1/1; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), filter 200ms var(--ease-out); }
+.swap > :last-child, .swap.on > :first-child { opacity: 0; transform: scale(.6); filter: blur(4px); }
+.swap.on > :last-child { opacity: 1; transform: none; filter: none; }
+
+/* 17: mask reveal (text, images, colour fills). Add .in when it enters view. */
+.reveal { clip-path: inset(0 100% 0 0); transition: clip-path 700ms var(--ease-out); }
+.reveal.in { clip-path: inset(0 0 0 0); }
+
+/* 16: overlap old and new states: stack them, fade the old out while the new comes in, no gap. */
+.xfade { display: grid; }
+.xfade > * { grid-area: 1/1; transition: opacity var(--dur-menu) var(--ease-out), transform var(--dur-menu) var(--ease-out); }
+.xfade > [hidden] { display: block; opacity: 0; transform: translateY(4px); pointer-events: none; transition-duration: var(--dur-exit); }
+
+/* 14: never tween while the user is holding/dragging */
+.dragging, .dragging * { transition: none !important; }
+
+/* Reduced motion: keep fades, drop movement */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-property: opacity, background-color, color !important; }
+  .reveal { clip-path: none; }
+}

@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@import "./motion.css";
+@import "./polish.css";
+
+@theme inline {
+  --color-ivory: #fbf8f3;
+  --color-ink: #141414;
+  --color-champagne: #b8985a; /* rules, button fill, text on ink only */
+  --color-blush: #e9cfc8;
+  --color-stone: #8c857b; /* decoration, or text on ink only */
+  /* text shades: champagne and stone are under 4.5:1 on ivory and blush */
+  --color-champagne-deep: #6b552a;
+  --color-stone-deep: #5f584e;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+}
+
+@utility label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+:root {
+  color-scheme: light;
+  /* background 12 (paper), from the shared web-backgrounds gallery */
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='45' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* paper grain mostly covered by the brand colour, so contrast stays as measured */
+.paper {
+  --tone: var(--color-ivory);
+  background:
+    linear-gradient(color-mix(in srgb, var(--tone) 90%, transparent) 0 0),
+    var(--paper),
+    var(--tone);
+}
+.paper-blush {
+  --tone: var(--color-blush);
+}
+
+/* in the base layer so a utility such as outline-none can override it */
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* one button shape; add bg-champagne (primary) or border (secondary) */
+@utility btn {
+  display: inline-block;
+  padding: 1rem 2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* text link: thin rule draws in from the left */
+.link-line {
+  background: linear-gradient(currentColor 0 0) left bottom / 0 1px no-repeat;
+  transition: background-size var(--dur-menu) var(--ease-out);
+}
+.link-line:hover,
+.link-line:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* hero crossfade: 4 photos, 6s each, 1.5s overlap. The checkbox pauses it. */
+.slide {
+  opacity: 0;
+  animation: slide 24s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 6s - 1.5s);
+}
+.slide:first-child {
+  opacity: 1;
+}
+@keyframes slide {
+  0% { opacity: 0; }
+  6.25%, 25% { opacity: 1; }
+  31.25%, 100% { opacity: 0; }
+}
+.hero:has(.pause:checked) .slide {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide { animation: none; }
+  .pause-control { display: none; }
+}
+
+/* scroll-linked motion; browsers without support just show the page still.
+   longhands, because the shorthand would reset animation-timeline */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .parallax,
+    .rise-in {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+    .parallax { animation-name: parallax; }
+    .rise-in {
+      animation-name: rise;
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes parallax {
+  from { translate: 0 -4%; }
+  to { translate: 0 4%; }
+}
+
+/* page bands and section headings, shared by every page */
+@utility band {
+  padding: 6rem 1.25rem;
+  @variant md {
+    padding: 9rem 4rem;
+  }
+}
+@utility title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-weight: 300;
+  line-height: 1.02;
+}
+
+/* date pop-up: grows from 0.95 and leaves a little faster (web-motion rules 10 and 15) */
+.calendar {
+  opacity: 0;
+  scale: 0.95;
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    scale var(--dur-exit) var(--ease-out),
+    overlay var(--dur-exit) allow-discrete,
+    display var(--dur-exit) allow-discrete;
+}
+.calendar[open] {
+  opacity: 1;
+  scale: 1;
+  transition-duration: var(--dur-menu);
+}
+@starting-style {
+  .calendar[open] {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* the page behind an open dialog (lightbox, calendar) must not scroll */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
