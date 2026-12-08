@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EverAfter
 
-## Getting Started
+A website for a wedding and events planner serving Metro Manila, Tagaytay and destination events. Built by [REZO](https://rezodev.site) as a portfolio piece.
 
-First, run the development server:
+**This is a showcase, not a real business.** The events, couples, suppliers, testimonials, prices and contact details are samples. Photos are from Unsplash ([credits](public/photos/CREDITS.md)).
+
+## What's on the site
+
+| Page | What it does |
+|---|---|
+| `/` | Photo crossfade hero, featured events, services and packages |
+| `/events` | Portfolio with animated filters |
+| `/events/[slug]` | Magazine-style case study: story, colour palette, supplier credits and a lightbox (arrow keys, Esc, swipe) |
+| `/packages` | Three planning tiers in PHP, a comparison table and a 12-month planning timeline |
+| `/inquire` | Six-step inquiry form with a custom calendar and a summary before sending |
+
+The inquiry form checks answers at each step, keeps them through a page refresh and checks them all again on the server.
+
+## Built with
+
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. There is no database and no UI library.
+
+## Run it
+
+You need Node.js 22.18 or newer, because the tests run TypeScript files directly.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Does |
+|---|---|
+| `npm run build` | Production build |
+| `npm run lint` | Lint the code |
+| `npm test` | Test the date and form-checking logic |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Sending inquiries by email
 
-## Learn More
+Without any setup, the form validates and confirms on screen but **sends and stores nothing**. To receive inquiries by email through [Resend](https://resend.com), create `.env.local`:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+RESEND_API_KEY=your_key
+INQUIRY_TO=you@example.com
+# optional, once you have verified a domain
+INQUIRY_FROM="EverAfter <hello@yourdomain.com>"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Before using it for real clients, add storage and rate limiting. Right now a failed email means a lost inquiry, and nothing stops spam.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where to change things
 
-## Deploy on Vercel
+| To change | Edit |
+|---|---|
+| Contact details, page links, services | `src/data/site.ts` |
+| Events and their photos | `src/data/events.ts` |
+| Prices and the timeline | `src/data/packages.ts` |
+| Colours and fonts | `src/app/globals.css` |
+| Logo | `src/components/Logo.tsx` (files for elsewhere in `brand/logo/everafter-flourish-*`) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Credits
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+An Ozer company. Website by [REZO](https://rezodev.site).
